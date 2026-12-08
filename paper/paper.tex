@@ -1,0 +1,810 @@
+% Draft 2, 2026-12-08.  Source-trace comments have the form  % [src NN:L]  = note NN,
+% line L of the research notes; [ed] marks material added in the write-up that is not in
+% the notes; [rev] marks material taken from the review/monitor reports in ../../reports/
+% (all listed in README.md).  Comments do not appear in the PDF.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}[theorem]{Computational claim}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ud}{\overline{d}}
+\newcommand{\Fib}{\mathcal{F}}
+\newcommand{\GG}{\mathcal{G}}
+
+\title[Avoiding halved Fibonacci differences]{Sets of integers avoiding halved Fibonacci differences}
+\author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
+\address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
+\date{Draft 2, 8 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+For a set $D$ of positive integers, let $\mu(D)$ be the largest upper density of a set
+of integers in which no two elements differ by an element of $D$.  The numbers
+$G_k=1,4,17,72,305,1292,\dots$ are the halves of the even Fibonacci numbers.  We
+prove that $\mu(\{1,4,17,72\})=28/73$ and $\mu(\{1,4,17,72,305\})=13/34$, and, with
+computer assistance, $\mu(\{G_1,\dots,G_6\})=494/1293$.  We also report solver
+computations giving $\mu(\{G_1,\dots,G_7\})=123/322$ and
+$\mu(\{G_1,\dots,G_8\})=8856/23185$; these come with no checkable certificate and we
+state them as computational claims.  The lower bounds are rotation sets.  The upper
+bounds come from a first-return certificate that reduces $\mu(D)\le C/P$ to a finite
+statement, decided either by exhaustive search over positions or by an integer model
+with one variable per element of the set.  As consequences we determine
+$\mu(\{1,2,3,5,\dots,F\})$ for every Fibonacci truncation with $3\le F<10946$ (and,
+as computational claims, up to $F<196418$), and we prove
+$\mu(\{G_k:k\ge1\})=\varphi^{-2}$, using Srivastava's recent evaluation of $\mu$ for
+the full set of Fibonacci numbers for the upper bound.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Motzkin's problem}
+Let $D$ be a set of positive integers.  A set $A$ of integers is \emph{$D$-free} if
+$a-a'\notin D$ for all $a,a'\in A$.  The \emph{upper density} of a set
+$A\subseteq\{0,1,2,\dots\}$ is
+\[
+  \ud(A)=\limsup_{N\to\infty}\frac{|A\cap[0,N)|}{N},
+\]
+and
+\[
+  \mu(D)=\sup\{\,\ud(A) : A\subseteq\{0,1,2,\dots\}\ \text{is $D$-free}\,\}.
+\]
+The problem of computing $\mu(D)$ goes back to an unpublished problem collection of
+Motzkin.  Cantor and Gordon~\cite{CG} showed that for finite $D$ the supremum is
+attained by a periodic set, and computed $\mu(D)$ when $|D|\le2$.  In graph terms, $\mu(D)$ is the
+independence ratio of the distance graph on $\mathbb{Z}$ with distance set $D$, and
+$1/\mu(D)$ is its fractional chromatic number~\cite{CLZ}.  Exact values are known for
+several families of sets with three or four elements~\cite{CGHRS,LR}, and for some
+sets built from Fibonacci numbers~\cite{Pandey,Sri26}.
+
+The standard lower bound for $\mu(D)$ comes from rotations.  If $\alpha$ is real and
+$\|d\alpha\|\ge c$ for every $d\in D$, where $\|\cdot\|$ denotes the distance to the
+nearest integer, then $\{n : \{n\alpha\}\in[0,c)\}$ is $D$-free and has density $c$.
+The best such $c$ is denoted $\kappa(D)$, so that $\kappa(D)\le\mu(D)$.  Upper bounds
+are harder.  Cantor and Gordon used counting in windows; Carraher, Galvin, Hartke,
+Radcliffe and Stolee~\cite{CGHRS} developed a discharging method.
+
+\subsection{Halved Fibonacci numbers}
+% [src 205:3]
+Write $F_1=F_2=1$, $F_{k+1}=F_k+F_{k-1}$ for the Fibonacci numbers.  Exactly the
+$F_{3k}$ are even, and we put
+\[
+  G_k=\tfrac12F_{3k}:\quad 1,\ 4,\ 17,\ 72,\ 305,\ 1292,\ 5473,\ 23184,\ \dots,
+\]
+so that $G_{k+1}=4G_k+G_{k-1}$.  Put $\GG_K=\{G_1,\dots,G_K\}$ and $\GG=\{G_k:k\ge1\}$.  These sets arise from Fibonacci
+differences in the following way.  If $B$ is a set of integers, the differences of
+$2B=\{2b:b\in B\}$ are even, so $2B$ avoids every odd Fibonacci number automatically,
+and it avoids $F_{3k}$ exactly when $B$ avoids $G_k$.  So sets of even numbers that
+avoid all Fibonacci differences correspond to sets that avoid the $G_k$.
+
+\subsection{Results}
+Table~\ref{tab:results} lists all values in this paper together with the status of each.
+The distinction matters: the values for $K\le5$ rest on proofs whose computational part
+is an exhaustive search run by three independent programs (and, for $K\le4$, inside a
+proof checker); the values for $K\ge6$ rest on integer-programming and
+constraint-programming solvers that produce no independently checkable certificate.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+statement & value & status\\
+\midrule
+$\mu(\GG_1),\mu(\GG_2),\mu(\GG_3)$ & $1/2,\ 2/5,\ 7/18$ & theorem (Theorem~\ref{thm:main})\\
+$\mu(\GG_4)$ & $28/73$ & theorem; search checked in Lean\\
+$\mu(\GG_5)$ & $13/34$ & theorem; $2\cdot10^{10}$-node search, three programs\\
+$\mu(\GG_6)$ & $494/1293$ & theorem, computer-assisted (Theorem~\ref{thm:k6}); no certificate\\
+$\mu(\GG_7)$ & $123/322$ & two solvers; depends on two constants (Claim~\ref{cl:k78})\\
+$\mu(\GG_8)$ & $8856/23185$ & one solver (Claim~\ref{cl:k78})\\
+\midrule
+staircase steps 1--5, $3\le F<2584$ & see Theorem~\ref{thm:fib} & theorem\\
+step 6, $2584\le F<10946$ & $247/1293$ & theorem, computer-assisted; no certificate\\
+step 7, $10946\le F<46368$ & $2091/10948$ & one solver (Claim~\ref{cl:fib78})\\
+step 8, $46368\le F<196418$ & $4428/23185$ & one solver (Claim~\ref{cl:fib78})\\
+\midrule
+$\mu(\GG)$ & $\varphi^{-2}$ & theorem (Theorem~\ref{thm:G}), upper half via~\cite{Sri26}\\
+\bottomrule
+\end{tabular}
+\caption{Results and their status.  ``No certificate'' means that no solver run
+produced a proof log (DRAT, LRAT, VIPR or similar) that a third party could check
+independently; see Section~\ref{sec:status}.}
+\label{tab:results}
+\end{table}
+
+\begin{theorem}\label{thm:main}
+% [src 205:28-35] (K=4), [src 205:79-85] (K=5), [src 205:11-14] (K<=3)
+\[
+  \mu(\GG_1)=\tfrac12,\qquad
+  \mu(\GG_2)=\tfrac25,\qquad
+  \mu(\GG_3)=\tfrac7{18},
+\]
+\[
+  \mu(\{1,4,17,72\})=\tfrac{28}{73},\qquad
+  \mu(\{1,4,17,72,305\})=\tfrac{13}{34}.
+\]
+\end{theorem}
+
+\begin{theorem}[computer-assisted]\label{thm:k6}
+% [src 205:306-322, 205:335-340; 208:9-15]
+$\mu(\{1,4,17,72,305,1292\})=494/1293$.
+\end{theorem}
+
+\begin{claim}\label{cl:k78}
+% [src 205:335-370; 208:9-15]
+$\mu(\GG_7)=123/322$ and $\mu(\GG_8)=8856/23185$.
+\end{claim}
+
+The values for $K\le2$ follow from the theorem of Cantor and Gordon, and we include
+them to show the pattern.  In all eight cases $\mu(\GG_K)=\kappa(\GG_K)$,
+and the value is $c_K/(G_K+1)$ with $c_K$ the integer nearest to
+$(G_K+1)/\varphi^2$, where $\varphi=(1+\sqrt5)/2$:
+\[
+  \tfrac12,\quad \tfrac25,\quad \tfrac7{18},\quad \tfrac{28}{73},\quad
+  \tfrac{117}{306}=\tfrac{13}{34},\quad \tfrac{494}{1293},\quad
+  \tfrac{2091}{5474}=\tfrac{123}{322},\quad \tfrac{8856}{23185}.
+\]
+% [src 205:10-16, 205:45] (pattern, observed after the K=4 value was found)
+
+These values determine $\mu$ of the initial segments of the Fibonacci numbers.  Let
+$\Fib=\{1,2,3,5,8,\dots\}$ be the set of Fibonacci numbers.
+
+\begin{theorem}\label{thm:fib}
+% [src 205:137-143, 205:153, 205:155-161]; step 6: [src 205:306-313, 205:386]
+For $3\le F<10946$,
+\[
+  \mu\bigl(\Fib\cap[1,F]\bigr)=
+  \begin{cases}
+    1/4 & \text{if } 3\le F<8,\\
+    1/5 & \text{if } 8\le F<34,\\
+    7/36 & \text{if } 34\le F<144,\\
+    14/73 & \text{if } 144\le F<610,\\
+    13/68 & \text{if } 610\le F<2584,\\
+    247/1293 & \text{if } 2584\le F<10946.
+  \end{cases}
+\]
+The cases $F<2584$ are proved as Theorem~\ref{thm:main} is; the case
+$2584\le F<10946$ is computer-assisted in the sense of Theorem~\ref{thm:k6}.  In each
+case some $(\Fib\cap[1,F])$-free set of maximal density consists of even numbers only.
+\end{theorem}
+
+\begin{claim}\label{cl:fib78}
+% [src 205:371-378, 205:449-457, 205:459-461]
+$\mu(\Fib\cap[1,F])=2091/10948$ for $10946\le F<46368$, and
+$\mu(\Fib\cap[1,F])=8856/46370=4428/23185$ for $46368\le F<196418$.
+\end{claim}
+
+So in this range the odd Fibonacci numbers never decide the answer: the value drops
+only when $F$ passes an even Fibonacci number, and
+$\mu(\Fib\cap[1,F])=\tfrac12\mu(\GG_K)$ for $F_{3K}\le F<F_{3K+3}$ (for $K=1$ read
+$3\le F<8$).  Srivastava~\cite{Sri26} has determined $\mu(\Fib)$ exactly: according to
+the abstract of~\cite{Sri26}, $\mu(\Fib)=(3-\sqrt5)/4=1/(2\varphi^2)=0.190983\ldots$.
+We have been able to read only the abstract of~\cite{Sri26}, not the paper.  Together
+with an elementary rotation argument, that theorem gives the value of $\mu$ for the
+full sequence $G_1,G_2,\dots$:
+
+\begin{theorem}\label{thm:G}
+% [src 205:24] (conjectured there); [src 205:463-470]; [rev monitor-0445, correction]
+$\mu(\GG)=\varphi^{-2}=(3-\sqrt5)/2$.  The lower bound $\mu(\GG)\ge\varphi^{-2}$ is
+proved here; the upper bound $\mu(\GG)\le\varphi^{-2}$ is a two-line consequence of
+the upper bound $\mu(\Fib)\le1/(2\varphi^2)$ of~\cite{Sri26}.
+\end{theorem}
+
+The research notes behind this paper had $\mu(\GG)=\varphi^{-2}$ as a conjecture, and
+the first draft of this paper stated it as a corollary conditional on~\cite{Sri26}.
+It is now a theorem, and the finite values $\mu(\GG_K)$ are no longer needed as upper
+bounds for $\mu(\GG)$: before~\cite{Sri26} was found, $\mu(\GG)\le\mu(\GG_8)=0.3819711$
+was the best bound available to us.  The finite values themselves are not implied
+by~\cite{Sri26}, since every truncation $\GG_K$ has $\mu(\GG_K)>\varphi^{-2}$, and as
+far as we know they are new.
+
+\subsection{The method}
+The lower bounds in Table~\ref{tab:results} are rotations (Section~\ref{sec:lower}).
+For the upper bounds we use a certificate that reduces $\mu(D)\le C/P$ to a finite
+statement.  Choose a starting element $a$ of a $D$-free set $A$ and walk to the right,
+keeping the running \emph{excess}
+\[
+  P\cdot(\text{number of elements seen})-C\cdot(\text{length walked}).
+\]
+If the excess is $\le0$ when the walk reaches an element of $A$, we cut there and start
+again (a \emph{first return}).  If every walk returns within a bounded number of steps,
+$A$ splits into blocks of non-positive excess, and the density bound follows by
+averaging over the blocks.  The finite statement can be decided in two ways.  In
+\emph{position space} (Sections~\ref{sec:cert} and~\ref{sec:search}) one searches all
+$D$-free subsets of an interval; this works for $K\le5$, where the search tree has up to
+$2\cdot10^{10}$ nodes, but is out of reach for $K=6$ (the notes estimate about
+$10^{42}$ nodes).  In \emph{index space} (Section~\ref{sec:index}) one has an integer
+variable $x_n$ for the position of the $n$-th element and asks a solver whether the walk
+can avoid returning for $N$ elements.  For $K=6$ this is a problem with $496$ variables
+that solvers refute in seconds.
+
+The certificate is a variant of the discharging method of~\cite{CGHRS}, with blocks of
+variable length that end at the first element where the running excess is not
+positive.  We do not claim that this variant is new.
+
+\subsection{Related work and a caveat}
+For the truncations $\{F_2,\dots,F_t\}$ of the Fibonacci numbers, Pandey~\cite{Pandey}
+gave rotation lower bounds; they are weaker than the values of Theorem~\ref{thm:fib}.
+Srivastava~\cite{Sri26} determined $\mu(\Fib)$.  The Fibonacci Quarterly also published
+in 2025 a paper titled ``Fractional chromatic numbers and chromatic numbers for the
+Fibonacci distance graphs''~\cite{FQ25}.  It is behind a paywall and we have not read it.
+Since the fractional chromatic number is $1/\mu$, it may contain some of the values of
+Theorem~\ref{thm:fib}.  We have not found the values of Theorem~\ref{thm:main} for
+$K=4,5$, of Theorem~\ref{thm:k6}, or of Claim~\ref{cl:k78} in any source we could read.
+Our certificate is close to the discharging arguments of Carraher et
+al.~\cite{CGHRS}, and Liu and Robinson~\cite{LR} use related window and periodicity
+arguments for three-element sets; neither paper treats Fibonacci-type distance sets.
+
+\section{Lower bounds}\label{sec:lower}
+
+\begin{lemma}[Rotation sets]\label{lem:rot}
+Let $0<c<m$ and $k$ be integers, and let
+$R=\{\,n\ge0 : kn \bmod m<c\,\}$.  If
+\[
+  c\le (kd\bmod m)\le m-c\qquad\text{for every } d\in D,
+\]
+then $R$ is $D$-free.  Moreover $R$ is periodic with period $m$, and if
+$\gcd(k,m)=1$ it has density $c/m$.
+\end{lemma}
+\begin{proof}
+Suppose $n$ and $n+d$ both lie in $R$, with $d\in D$.  Write $u=kn\bmod m$ and
+$v=k(n+d)\bmod m$; then $0\le u,v<c$, and $v-u\equiv kd\pmod m$.  But
+$-c<v-u<c$, so $kd\bmod m$ is either $v-u\in[0,c)$ or $m+(v-u)\in(m-c,m)$.  This
+contradicts the hypothesis.  If $\gcd(k,m)=1$, then $n\mapsto kn\bmod m$ is a
+bijection on residues, so exactly $c$ residues of $n$ modulo $m$ lie in $R$.
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+% [src 205:21, 205:29, 205:80, 205:339, 205:363] and [ed] the table rows for K<=3 and K=6,7,8
+The following rotation sets satisfy Lemma~\ref{lem:rot}, with $\gcd(k,m)=1$:
+\begin{center}
+\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$K$ & $m$ & $c=k$ & $kd\bmod m$ for $d\in \GG_K$ \\
+\midrule
+$1$ & $2$ & $1$ & $1$\\
+$2$ & $5$ & $2$ & $2,\ 3$\\
+$3$ & $18$ & $7$ & $7,\ 10,\ 11$\\
+$4$ & $73$ & $28$ & $28,\ 39,\ 38,\ 45$\\
+$5$ & $34$ & $13$ & $13,\ 18,\ 17,\ 18,\ 21$\\
+$6$ & $1293$ & $494$ & $494,\ 683,\ 640,\ 657,\ 682,\ 799$\\
+$7$ & $322$ & $123$ & $123,\ 170,\ 159,\ 162,\ 163,\ 170,\ 199$\\
+$8$ & $23185$ & $8856$ & $8856,\ 12239,\ 11442,\ 11637,\ 11620,\ 11747,\ 12238,\ 14329$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence $\mu(\GG_K)\ge c/m$ for $K=1,\dots,8$, with the values of Table~\ref{tab:results}.
+\end{proposition}
+\begin{proof}
+In each row $\gcd(k,m)=1$, and every entry of the last column lies in $[c,m-c]$.
+\end{proof}
+
+In every row the largest difference is $G_K\equiv-1\pmod{G_K+1}$, so
+$kG_K\equiv-k\pmod{G_K+1}$ lies at the edge $m-c$ of the allowed interval when the
+modulus is $m=G_K+1$.  (For $K=5$ the modulus $306$ reduces to $34$, and for $K=7$ the
+modulus $5474$ reduces to $322$.)
+% [src 205:16]
+
+\begin{lemma}[Doubling]\label{lem:double}
+Let $K\ge1$ and let $B$ be a $\GG_K$-free set.  Then $2B$ is
+$(\Fib\cap[1,F])$-free for every $F<F_{3K+3}$, and $\ud(2B)=\ud(B)/2$.  If $B$ is
+$\GG$-free, then $2B$ is $\Fib$-free.
+\end{lemma}
+\begin{proof}
+A difference of two elements of $2B$ is even.  The even Fibonacci numbers are
+$F_3,F_6,\dots$, that is $2G_1,2G_2,\dots$, and those below $F_{3K+3}$ are
+$2G_1,\dots,2G_K$.  Finally $2b-2b'=2G_k$ would mean $b-b'=G_k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:G}]
+% [ed]; [rev monitor-0445 correction]; matches ../lean/MuG.lean (G_far, S_GFree, card_S_Icc, cnt_S)
+\emph{Lower bound.}  Let $\theta=\varphi^{-2}$ and $\psi=-1/\varphi$, so that
+$\theta=\psi^2$ and $F_n=(\varphi^n-\psi^n)/\sqrt5$.  Since $\varphi\psi=-1$ we have
+$\varphi^n\psi^2=\varphi^{n-2}$, and $1-\psi^4=\sqrt5\,\psi^2$, so
+\[
+  F_n\theta=\frac{\varphi^{n-2}-\psi^{n+2}}{\sqrt5}
+  =F_{n-2}+\frac{\psi^{n-2}(1-\psi^4)}{\sqrt5}=F_{n-2}+\psi^{n}.
+\]
+Take $n=3k$.  The number $F_{3k-2}$ is odd, because $3\nmid 3k-2$.  Hence
+\[
+  G_k\theta=\tfrac12F_{3k}\theta=\tfrac12F_{3k-2}+\tfrac12\psi^{3k}
+\]
+is an integer plus $\tfrac12+\tfrac12\psi^{3k}$, and
+$\|G_k\theta\|=\tfrac12-\tfrac12\varphi^{-3k}\ge\tfrac12-\tfrac12\varphi^{-3}=\varphi^{-2}$,
+the last equality because $1-\varphi^{-3}=3-\sqrt5=2\varphi^{-2}$.
+
+Let $B=\{n\ge0:\{n\theta\}<\theta\}$.  If $n$ and $n+G_k$ both lay in $B$, then
+$\{(n+G_k)\theta\}-\{n\theta\}\in(-\theta,\theta)$ would be congruent to $G_k\theta$
+modulo $1$, giving $\|G_k\theta\|<\theta$; so $B$ is $\GG$-free.  For its density
+we avoid equidistribution: for $n\ge1$,
+$\lfloor n\theta\rfloor-\lfloor(n-1)\theta\rfloor\in\{0,1\}$, and it equals $1$ exactly
+when $\{(n-1)\theta\}+\theta\ge1$, that is, exactly when
+$\{n\theta\}=\{(n-1)\theta\}+\theta-1<\theta$.  Since also $0\in B$, the sum telescopes:
+\[
+  |B\cap[0,N)|=1+\sum_{n=1}^{N-1}\bigl(\lfloor n\theta\rfloor-\lfloor(n-1)\theta\rfloor\bigr)
+  =1+\lfloor (N-1)\theta\rfloor,
+\]
+which differs from $N\theta$ by less than $1$.  So $\ud(B)=\theta$.
+
+\emph{Upper bound.}  If $B$ is $\GG$-free, then $2B$ is $\Fib$-free by
+Lemma~\ref{lem:double}, so $\ud(B)/2=\ud(2B)\le\mu(\Fib)$.  With
+$\mu(\Fib)\le(3-\sqrt5)/4$ from~\cite{Sri26} this gives
+$\ud(B)\le(3-\sqrt5)/2=\varphi^{-2}$.
+\end{proof}
+
+\section{The certificate in position space}\label{sec:cert}
+
+Throughout this section $D$ is a finite set of positive integers, and $C<P$ and $Y$
+are positive integers.
+
+\begin{definition}\label{def:bad}
+A \emph{bad set} (for $D$, $C/P$ and $Y$) is a $D$-free set
+$S\subseteq\{0,1,\dots,Y\}$ with $0\in S$ such that
+\begin{enumerate}
+  \item[(i)] $P\cdot|S\cap[0,x)|>C\cdot x$ for every $x\in S$ with $x>0$, and
+  \item[(ii)] $P\cdot|S|>C\cdot(Y+1)$.
+\end{enumerate}
+\end{definition}
+
+In words: walking from $0$ to the right through $S$, the excess is positive at every
+element of $S$, and it is still positive after the full length $Y+1$.
+
+\begin{lemma}[Certificate]\label{lem:cert}
+% [src 205:65-68, 205:107-108, 205:167-172]
+If there is no bad set for $D$, $C/P$ and $Y$, then every $D$-free set
+$A\subseteq\{0,1,2,\dots\}$ satisfies
+\[
+  P\cdot|A\cap[0,N)|\ \le\ C\cdot N+P\cdot(Y+1)\qquad\text{for all } N\ge0 .
+\]
+In particular $\mu(D)\le C/P$.
+\end{lemma}
+\begin{proof}
+For $a\le N$ write $A[a,N)=|A\cap[a,N)|$.  We show, by induction on $N-a$, that
+\begin{equation}\label{eq:block}
+  P\cdot A[a,N)\le C\cdot(N-a)+P\cdot(Y+1)\qquad\text{for all } a\in A,\ N\ge a .
+\end{equation}
+If $N\le a+Y+1$, this holds because $A[a,N)\le N-a\le Y+1$.  So let $N>a+Y+1$, and
+consider the translate $S=\{s-a : s\in A,\ a\le s\le a+Y\}$.  It is $D$-free,
+contained in $\{0,\dots,Y\}$, and contains $0$.  Since $S$ is not bad, (i) or (ii)
+fails.
+
+\emph{(i) fails.}  Then there is $x\in S$, $x>0$, with
+$P\cdot|S\cap[0,x)|\le C\cdot x$, that is $P\cdot A[a,a+x)\le C\cdot x$.  The number
+$a+x$ lies in $A$ and $N-(a+x)<N-a$, so by induction
+$P\cdot A[a+x,N)\le C\cdot(N-a-x)+P(Y+1)$.  Adding the two inequalities gives
+\eqref{eq:block}.
+
+\emph{(ii) fails.}  Then $P\cdot A[a,a+Y+1)\le C\cdot(Y+1)$.  If $A$ has no element in
+$[a+Y+1,N)$, then $A[a,N)=A[a,a+Y+1)$ and \eqref{eq:block} follows.  Otherwise let
+$a'$ be the least element of $A$ in $[a+Y+1,N)$.  By induction,
+$P\cdot A[a',N)\le C\cdot(N-a')+P(Y+1)$, and
+$A[a,N)=A[a,a+Y+1)+A[a',N)$.  Adding, and using $a'\ge a+Y+1$, gives
+\eqref{eq:block}.
+
+Finally, if $A\cap[0,N)$ is empty there is nothing to prove; otherwise apply
+\eqref{eq:block} with $a=\min A$.  Dividing by $P\cdot N$ and letting $N\to\infty$
+gives $\ud(A)\le C/P$.
+\end{proof}
+
+\begin{remark}
+For the conclusion $\mu(D)\le C/P$ one may take only $Y\ge\max D$; for smaller $Y$
+condition (i) is weaker than it looks, but the lemma remains true as stated.  A bad
+set for $C/P$ is a witness that the walk can stay ahead of density $C/P$ for $Y+1$
+steps.  A bad set does not by itself show $\mu(D)>C/P$.
+\end{remark}
+
+\section{The search in position space}\label{sec:search}
+
+Condition (i) of Definition~\ref{def:bad} for an element $x$ depends only on the
+elements of $S$ below $x$.  So the bad sets can be found by a depth-first search
+that builds $S$ from left to right: a node is a $D$-free set
+$\{0=s_0<s_1<\dots<s_j\}\subseteq\{0,\dots,Y\}$ that satisfies (i), and its children
+add one element $s_{j+1}>s_j$ such that the result is still $D$-free and satisfies (i)
+at $s_{j+1}$, that is $P\cdot(j+1)>C\cdot s_{j+1}$.  Every bad set appears as a node,
+because every initial segment of a set that satisfies (i) also satisfies (i).  So
+there is no bad set if and only if no node satisfies (ii).
+
+Condition (i) prunes the tree strongly.  It forces $s_{j+1}<P(j+1)/C$, so every
+element must come early, and the search tree is small unless $D$ allows long stretches
+of density above $C/P$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+$D$ & $C/P$ & $Y$ & nodes & result\\
+\midrule
+$\{1\}$ & $1/2$ & $1$ & $1$ & no bad set\\
+$\{1,4\}$ & $2/5$ & $4$ & $2$ & no bad set\\
+$\{1,4,17\}$ & $7/18$ & $17$ & $7$ & no bad set\\
+$\{1,4,17,72\}$ & $28/73$ & $71$ & $28$ & bad set exists\\
+$\{1,4,17,72\}$ & $28/73$ & $72$ & $515$ & no bad set\\
+$\{1,4,17,72,305\}$ & $13/34$ & $307$ & $133$ & bad set exists\\
+$\{1,4,17,72,305\}$ & $13/34$ & $310$ & $20\,588\,737\,955$ & no bad set\\
+\midrule
+$\Fib\cap[1,3]$ & $1/4$ & $3$ & $1$ & no bad set\\
+$\Fib\cap[1,8]$ & $1/5$ & $9$ & $2$ & no bad set\\
+$\Fib\cap[1,34]$ & $7/36$ & $35$ & $7$ & no bad set\\
+$\Fib\cap[1,144]$ & $14/73$ & $145$ & $516$ & no bad set\\
+$\Fib\cap[1,610]$ & $13/68$ & $620$ & $20\,874\,189\,364$ & no bad set\\
+\bottomrule
+\end{tabular}
+\caption{Results of the exhaustive search.  For the cases with no bad set, $Y$ is the
+least value for which the search succeeds, except in the two large cases, where the
+values $Y=308,309$ and $Y<620$ were not all tried.  Nodes are counted including the
+root $\{0\}$; when a bad set exists, the count is the number of nodes visited before
+the first bad set was found.}
+\label{tab:search}
+\end{table}
+
+The results are in Table~\ref{tab:search}.  For $\{1,4,17,72\}$ the tree has $515$
+nodes, few enough to inspect.  For $\{1,4,17,72,305\}$ and for $\Fib\cap[1,610]$ it has
+about $2\cdot10^{10}$ nodes, and the searches took a few minutes each.
+% [src 205:84, 205:126-127, 205:156, 205:189-195]; our own runs (cert.c)
+
+\emph{Reliability.}  The two large searches were run with three independently written
+programs: two in the original research notes, and one written for this paper directly
+from Definition~\ref{def:bad}.  All three report no bad set, with the same number of
+nodes.  (The notes count the nodes without the root, so their counts are smaller by
+one.)  The programs also find bad sets in the control cases where they must exist,
+for example for $\{1,4,17,72\}$ against the ratio $13/34<28/73$.  For $\{1,4,17,72\}$
+and $\{1,4,17,72,305\}$ an integer programming solver gave the same answers for a
+variant of the certificate.
+% [src 205:81-85]
+
+\section{The certificate in index space}\label{sec:index}
+% [src 205:306-322, 208:28-38]; proofs [ed]
+
+For $K=6$ the search of Section~\ref{sec:search} is hopeless.  We now state the same
+certificate in terms of the \emph{indices} of the elements, which is what makes the
+cases $K=6,7,8$ accessible to solvers.
+
+\subsection{The first-return lemma}
+Fix $D$ and integers $0<C<P$.  For a $D$-free set $A$ and $a\in A$, list the
+elements of $A\cap[a,\infty)$ as $a=s_0<s_1<s_2<\cdots$ and put
+\[
+  \psi_a(n)=P\,n-C\,(s_n-a)\qquad(n\ge0).
+\]
+The \emph{first return} of $a$ is the least $n\ge1$ with $\psi_a(n)\le0$, if there is
+one; the element $s_n$ is then the \emph{return element}.
+
+\begin{definition}\label{def:index}
+For $N\ge1$, the \emph{index model} $\mathcal I(D,C/P,N)$ asks for integers
+$0=x_0<x_1<\dots<x_N$ such that
+\begin{enumerate}
+  \item[(a)] $x_j-x_i\notin D$ for all $0\le i<j\le N$, and
+  \item[(b)] $P\,n-C\,x_n\ge1$ for all $1\le n\le N$.
+\end{enumerate}
+A solution is a \emph{node of depth $N$}; the largest depth at which a node exists is
+the \emph{depth of the first-return tree}.
+\end{definition}
+
+Condition (b) gives $x_n\le(Pn-1)/C$, so the model is finite.  A node of depth $N$ is
+exactly the translate of the first $N+1$ elements of a $D$-free set whose walk has not
+returned after $N$ elements.
+
+\begin{lemma}[First-return lemma]\label{lem:firstreturn}
+If $\mathcal I(D,C/P,N)$ has no solution, then every $D$-free set
+$A\subseteq\{0,1,2,\dots\}$ satisfies
+\[
+  P\cdot|A\cap[0,M)|\le C\cdot M+P\cdot N\qquad\text{for all }M\ge0.
+\]
+In particular $\mu(D)\le C/P$.
+\end{lemma}
+\begin{proof}
+\emph{Every element with at least $N$ successors returns within $N$ elements.}  Let
+$a\in A$ with $s_N$ defined.  The integers $x_n=s_n-a$ ($0\le n\le N$) satisfy (a),
+because $A$ is $D$-free.  Since the model has no solution, (b) fails for some
+$n\le N$, so $\psi_a(n)\le0$ for some $1\le n\le N$.
+
+\emph{Cutting.}  Let $a_0=\min A$ (if $A$ is empty there is nothing to prove).  As long
+as $a_j$ has a first return, let $a_{j+1}$ be its return element and $n_j$ its first
+return.  The block $[a_j,a_{j+1})$ contains exactly the $n_j$ elements
+$s_0,\dots,s_{n_j-1}$ of $A$ (in the listing from $a_j$), and
+\begin{equation}\label{eq:blockidx}
+  P\,n_j\le C\,(a_{j+1}-a_j).
+\end{equation}
+
+\emph{Averaging.}  Fix $M>a_0$ and let $J$ be the largest index such that $a_J$ is
+defined and $a_J\le M$.  The blocks $[a_j,a_{j+1})$ with $j<J$ lie in $[a_0,a_J)
+\subseteq[0,M)$, and summing~\eqref{eq:blockidx} over them gives
+\[
+  P\cdot|A\cap[a_0,a_J)|\le C\,(a_J-a_0)\le C\,M.
+\]
+It remains to count $A\cap[a_J,M)$.  If $a_J$ has a first return $n_J$, then
+$a_{J+1}>M$, so $A\cap[a_J,M)$ contains at most the $n_J\le N$ elements before the
+return element.  If $a_J$ has no first return, then by the first step $a_J$ has fewer
+than $N$ successors, so $|A\cap[a_J,\infty)|\le N$.  In both cases
+$|A\cap[a_J,M)|\le N$, and adding gives the inequality.  Dividing by $PM$ and letting
+$M\to\infty$ gives $\ud(A)\le C/P$.
+\end{proof}
+
+Lemma~\ref{lem:cert} is the same statement with the stopping rule expressed in
+positions rather than indices.  The two differ in how they are decided: the position
+search has one Boolean decision per integer, the index model one integer variable per
+element.  For $D=\GG_6$ and $C/P=494/1293$, the model $\mathcal I(D,C/P,495)$ has
+$496$ variables.
+
+\subsection{Implied constraints from the previous level}
+Solvers decide the index models much faster when given redundant constraints that
+come from the previous level.  These constraints are valid only if certain constants
+are correct, so we state them carefully.
+
+\begin{lemma}[Bounded excess]\label{lem:excess}
+% [src 205:233-240] (bounded-excess lemma); [ed] the pairwise form and its proof
+Let $D'\subseteq D$ and $0<C'<P'$, and suppose that $\mathcal I(D',C'/P',N')$ has no
+solution.  Let $\Psi'$ be the largest value of $P'n-C'x_n$ over all nodes
+$(x_0,\dots,x_n)$ of $\mathcal I(D',C'/P',n)$ with $0\le n<N'$ (the empty node $n=0$
+gives $0$).  Then for every $D$-free set with elements $s_0<s_1<\cdots$ and all $a<b$,
+\[
+  P'(b-a)-C'(s_b-s_a)\le\Psi'.
+\]
+\end{lemma}
+\begin{proof}
+The set is $D'$-free.  Walk from $s_a$ and cut at first returns for $C'/P'$, as in the
+proof of Lemma~\ref{lem:firstreturn}.  Every completed block contributes at most $0$
+to $P'(b-a)-C'(s_b-s_a)$.  If $s_b$ is a cut point we are done.  Otherwise $s_b$ lies
+inside the block that starts at the last cut point $s_c$ before it, and $s_b$ is
+reached before that block returns; so $(s_c-s_c,s_{c+1}-s_c,\dots,s_b-s_c)$ is a node
+of depth $b-c<N'$, and its contribution $P'(b-c)-C'(s_b-s_c)$ is at most $\Psi'$.
+\end{proof}
+
+The constraints of Lemma~\ref{lem:excess} for all pairs $a<b$ can be written with
+$O(N)$ constraints: if $y_n=P'n-C'x_n$, then ``$y_b-y_a\le\Psi'$ for all $a<b$'' is
+equivalent to $y_{n+1}\le\Psi'+\min(y_0,\dots,y_n)$ for all $n$.  Adding them to
+$\mathcal I(D,C/P,N)$ does not change its set of solutions, \emph{provided $\Psi'$ is
+correct}: a value of $\Psi'$ that is too small could make the model infeasible
+wrongly.  The constants used are $\Psi_4=50$ for $(D',C'/P')=(\GG_4,28/73)$ and
+$\Psi_5=31$ for $(\GG_5,13/34)$, each from the exhaustive tree of
+Section~\ref{sec:search} ($\Psi_5=31$ was also recomputed by a solver, depth by
+depth), and cruder bounds for $\GG_6$ and $\GG_7$ derived from their depth bounds.
+% [src 205:430-434, 205:337, 205:357-362, 205:451]
+
+\subsection{The computations}\label{sec:status}
+Table~\ref{tab:index} lists the runs.  ``Full-index'' means the model of
+Definition~\ref{def:index}; for $K=6$ and $K=7$ the notes also used an $O(N)$ ``chain''
+encoding of it with the constraints of Lemma~\ref{lem:excess}.  CP-SAT is the
+constraint solver of OR-tools~\cite{ORtools}; SCIP~\cite{SCIP} was called through
+OR-tools on a one-hot $0/1$ encoding.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}R{0.24\textwidth}lR{0.25\textwidth}lR{0.22\textwidth}@{}}
+\toprule
+$D$, $C/P$ & depth & solver(s) & infeasible at & constants used\\
+\midrule
+$\GG_6$, $494/1293$ & $494$ & CP-SAT & $495$ & none\\[2pt]
+ & & CP-SAT, own encoding & $495$ & none\\
+ & & SCIP (floating point) & $495$ & $\Psi_5$ and a $\GG_4$ constant\\
+ & & windowed model: CP-SAT, SCIP, own solver & & $\Psi_5\le37$\\
+$\GG_7$, $123/322$ & $2091$ & CP-SAT & $2092$ & $\Psi_4,\Psi_5$\\
+ & & SCIP (floating point) & $2092$ & $\Psi_4,\Psi_5,\GG_6$ bound\\
+$\GG_8$, $8856/23185$ & $8856$ & CP-SAT & $8857$ & $\Psi_4,\Psi_5$, $\GG_6$, $\GG_7$ bounds\\
+\midrule
+$\Fib\cap[1,2584]$, $247/1293$ & $495$ & CP-SAT & $496$ & none\\
+ & & SCIP (floating point) & $496$ & $\Fib\cap[1,610]$ tree constant\\
+$\Fib\cap[1,10946]$, $2091/10948$ & $2092$ & CP-SAT & $2093$ & level-5, level-6 constants\\
+$\Fib\cap[1,46368]$, $4428/23185$ & ? & CP-SAT & $8860$ & levels 5--7 constants\\
+\bottomrule
+\end{tabular}
+\caption{Index-model runs.  ``Depth'' is the largest $N$ at which the model was found
+feasible (with a solution checked pairwise); ``?'' means no feasibility run near the
+threshold was made.  The ``own encoding'' row is an encoding written for this paper
+(\texttt{checks/k6\_own\_encoding.py}).}
+\label{tab:index}
+\end{table}
+% [src 205:306-313 (fib_full, full_noSL), 205:322-330 (mac2), 205:335-345 (k7), 205:359-363 (k8),
+%  205:371-378 (fib7), 205:380-386 (SCIP), 205:430-434 (k7_pure), 205:449-461 (fib8, SCIP fib7)];
+%  outputs in ../../code/: full_noSL.out, chainmodel.out, psi6max.out, mip_check.out, mac2.out,
+%  k7_checks.out, mip_k7.out, k7_pure.out, k8.out, fib_full.out, mip_fib.out, fib7.out, fib7_thresh.out,
+%  fib8.out, mip_fib7.out
+
+\emph{What the computations do and do not establish.}
+\begin{itemize}
+\item \textbf{No certificates.}  None of these runs produced an independently
+  checkable certificate: there is no DRAT or LRAT proof log, no VIPR file, and no
+  printed search tree.  SCIP was run in floating point, not in its exact mode, so its
+  ``infeasible'' answers are a second opinion, not a proof.  With $0/1$ coefficients
+  the numerical risk is small.
+\item \textbf{$K=6$.}  The full-index model is infeasible at depth $495$ according to
+  CP-SAT without any constants of Lemma~\ref{lem:excess}, according to a second CP-SAT
+  encoding written independently for this paper, and according to SCIP.  A
+  ``windowed'' variant of the model (only five windows of indices represented) is
+  infeasible according to CP-SAT, SCIP, and a solver written by the research agent
+  (depth-first search with arc consistency); that variant depends on $\Psi_5\le37$.
+  We state $K=6$ as a theorem, with the qualification that its proof is
+  computer-assisted and uncertified.
+\item \textbf{$K=7$.}  Two solvers agree.  Both runs use the constraints of
+  Lemma~\ref{lem:excess} with $\Psi_4=50$ and $\Psi_5=31$, which come from the
+  exhaustive searches of Section~\ref{sec:search}; with no such constants CP-SAT gave
+  no answer in two hours.  So $K=7$ depends on these two constants as well as on the
+  solvers.
+\item \textbf{$K=8$.}  One solver (CP-SAT), using constants that themselves rest on the
+  $K=6$ and $K=7$ results.  SCIP was stopped after 2 h 18 min without an answer.  We
+  state $K=8$ as a computational claim.
+\item \textbf{Fibonacci steps.}  Step 6 is infeasible by CP-SAT with no constants and by
+  SCIP; it has the status of $K=6$.  Step 7 is CP-SAT only (SCIP returned no verdict in
+  $20{,}000$ s); step 8 is CP-SAT only, with constants from the lower levels.
+\end{itemize}
+A DRAT-producing SAT solver on a CNF encoding of the $K=6$ model, checked with
+\texttt{drat-trim}, would turn Theorem~\ref{thm:k6} into a certified result; this has not
+been done.
+
+\section{Proofs of the theorems}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bounds are Proposition~\ref{prop:lower}.  The upper bounds follow from
+Lemma~\ref{lem:cert} and the rows of Table~\ref{tab:search} with no bad set.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k6}, Claim~\ref{cl:k78}]
+The lower bounds are Proposition~\ref{prop:lower}.  The upper bounds follow from
+Lemma~\ref{lem:firstreturn} and the infeasibility results of Table~\ref{tab:index},
+with the qualifications of Section~\ref{sec:status}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fib} and Claim~\ref{cl:fib78}]
+Let $F$ lie in one of the ranges, with lower end $F_{3K}$ ($K=1,\dots,8$; for
+$K=1$ the lower end is $3$ instead of $F_3=2$).
+
+\emph{Lower bound.}  Take the rotation set $B$ for $\GG_K$ from
+Proposition~\ref{prop:lower}.  Since $F<F_{3K+3}$, Lemma~\ref{lem:double} shows that
+$2B$ is $(\Fib\cap[1,F])$-free, and it has density $\mu(\GG_K)/2$, which is
+the value claimed.  It consists of even numbers.
+
+\emph{Upper bound.}  Since $F\ge F_{3K}$ (or $F\ge3$), the set $\Fib\cap[1,F]$ contains
+$\Fib\cap[1,F_{3K}]$.  A set that avoids more differences has smaller $\mu$, so for
+$K\le5$ Lemma~\ref{lem:cert} and Table~\ref{tab:search} give the claimed upper bound,
+and for $K=6,7,8$ Lemma~\ref{lem:firstreturn} and Table~\ref{tab:index} do.
+\end{proof}
+
+\section{Remarks and open problems}
+
+\subsection{All levels}
+% [src 205:474, 209:37-38] corrected; [rev review-note209 Q2]
+Two uniform statements suggest themselves:
+\begin{enumerate}
+\item[(A)] $\mu(\GG_K)=\kappa(\GG_K)=c_K/(G_K+1)$ for every $K$;
+\item[(B)] the Fibonacci staircase: $\mu(\Fib\cap[1,F])=\tfrac12\kappa(\GG_K)$ for
+  $F_{3K}\le F<F_{3K+3}$ and every $K$.
+\end{enumerate}
+By Lemma~\ref{lem:double}, (B) implies (A): a $\GG_K$-free set doubles to a
+$(\Fib\cap[1,F_{3K+3}-1])$-free set.  The converse is not known, because (A) says
+nothing about sets with odd elements.  Statement (A) implies only
+$\mu(\GG)\le\lim_K\kappa(\GG_K)$, which is $\varphi^{-2}$ if the rotation formula for
+$\kappa(\GG_K)$ holds at every $K$ (it has been checked in exact arithmetic for
+$K\le12$); that is the upper half of Theorem~\ref{thm:G}, already a consequence
+of~\cite{Sri26}.  So (A) is \emph{not} stronger than Srivastava's theorem; it adds the
+finite values but no control of odd elements.  Statement (B) would imply
+$\mu(\Fib)\le1/(2\varphi^2)$, Srivastava's upper bound, and in addition the finite
+values.  The first draft of the notes behind this paper described (A) as equivalent to
+(B) and stronger than~\cite{Sri26}; that was wrong.
+
+\begin{problem}
+Prove (A), or at least $\mu(\GG_K)=\kappa(\GG_K)$ for all $K$ by an argument uniform in
+$K$.  Prove (B).
+\end{problem}
+
+The computations show a regular structure that a uniform argument might use.  For
+$K=5,6,7,8$ the depth of the first-return tree is exactly $c_K$, and for $K=5,6,7$ the
+deepest nodes end at $G_K-1$: they hold $c_K+1$ elements in $G_K$ consecutive
+integers, and the difference $G_K$ from $0$ stops them one step later.  For
+$K\le7$ the solvers refute the models with almost no branching, which suggests a short
+argument might exist; we have not found one.
+% [src 205:389-399, 208:41-49, 205:383]
+
+\subsection{The case $K=5$ by hand}
+The reason for the size of the search for $K=5$ can be described.  A set that avoids
+$\{1,4,17,72\}$ can have density $28/73>13/34$ on long stretches, so the excess in the
+certificate can stay positive until the difference $305$ starts to act.  The research
+notes record a proof of $\mu(\GG_5)\le13/34$ by hand, in which dense initial segments
+are shown to be locked to period $73$ and the difference $305=4\cdot73+13$ then
+collides with this structure; the intermediate claims of that proof were checked
+against the full search tree.  We have not reproduced that proof here.  Its hypothesis
+does not extend to $K=6$.
+% [src 205:197-228]
+
+\subsection{Even sets}
+In Theorem~\ref{thm:fib} and Claim~\ref{cl:fib78} the extremal densities are attained by
+sets of even numbers.  Odd elements are not irrelevant to the trees, though: the
+first-return tree for $\Fib\cap[1,10946]$ at $2091/10948$ has a node of depth $2092$
+with one odd element, one more than the depth $2091$ for $\GG_7$.
+% [src 205:371-373, 205:397, 208:26]
+
+\section{Computer-checked parts}
+The following parts of this paper have been formalised and checked with the Lean~4
+proof assistant and the Mathlib library~\cite{Lean4,Mathlib}.  The formalisation is
+published separately from the paper.
+\begin{itemize}
+  \item Lemma~\ref{lem:cert}, in the finitary form stated there.
+  \item The correctness of the search of Section~\ref{sec:search}: if the search
+        finds no node that satisfies (ii), there is no bad set.
+  \item The searches themselves for $\GG_1,\dots,\GG_4$ and for
+        $\Fib\cap[1,F]$ with $F=3,8,34,144$.  These were carried out inside the
+        proof checker, so the bounds $\mu(\{1,4,17,72\})\le28/73$ and
+        $\mu(\Fib\cap[1,144])\le14/73$ are fully machine-checked.
+  \item The lower bounds for $K\le5$: the rotation sets of Proposition~\ref{prop:lower}
+        and the doubled sets used in the proof of Theorem~\ref{thm:fib} avoid the
+        stated differences and have the stated densities.
+  \item Theorem~\ref{thm:G}.  The lower half is fully checked: the set $B$ is
+        $\GG$-free and its count on $[0,N)$ is within $1$ of $N\varphi^{-2}$, by the
+        telescoping argument above.  For the upper half the doubling step is checked;
+        Srivastava's bound $\mu(\Fib)\le1/(2\varphi^2)$ enters as a named hypothesis
+        and is not proved.
+\end{itemize}
+The two large searches, for $\{1,4,17,72,305\}$ and for $\Fib\cap[1,610]$, have about
+$2\cdot10^{10}$ nodes each and were not carried out inside the proof checker.  In the
+formalisation the bounds $\mu(\{1,4,17,72,305\})\le13/34$ and
+$\mu(\Fib\cap[1,610])\le13/68$ are therefore stated with the outcome of these
+searches as a hypothesis.  Nothing in Section~\ref{sec:index} is formalised.
+
+\section*{Provenance}
+% [src 205:7, 205:28-36, 205:79-95, 205:125-161, 205:189-228, 205:306-470, 208]
+The results of this paper were found by Claude, an AI model made by Anthropic, during
+an autonomous, self-directed research session on 7 and 8 December 2026.  The value
+$28/73$ and its rotation set were first found by a separate Claude instance that was
+given the question without tools; the certificate of Section~\ref{sec:cert}, the
+searches, and the value $13/34$ came from the main session.  The windowed model for
+$K=6$ came from a further Claude instance; the full-index models and the
+values for $K=6,7,8$ came from the main session.  Separate Claude sessions reran the
+searches and the $K=6$ model with independently written code, searched for earlier
+work, reviewed the claims, wrote the formalisation, and wrote this paper.  The person
+who ran the experiment set up the sessions and did not contribute mathematical content.
+This work was carried out in the Tarab AI lab; the experiment was designed and
+operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
+are due to Claude.
+
+\begin{thebibliography}{99}
+\bibitem{CG} D.~G.~Cantor and B.~Gordon, Sequences of integers with missing
+  differences, \emph{J. Combin. Theory Ser. A} \textbf{14} (1973), 281--287;
+  doi:10.1016/0097-3165(73)90003-4.
+\bibitem{CGHRS} J.~M.~Carraher, D.~Galvin, S.~G.~Hartke, A.~J.~Radcliffe and
+  D.~Stolee, On the independence ratio of distance graphs, \emph{Discrete Math.}
+  (2016); doi:10.1016/j.disc.2016.05.018; arXiv:1401.7183.
+\bibitem{CLZ} G.~J.~Chang, D.~D.-F.~Liu and X.~Zhu, Distance graphs and
+  $T$-coloring, \emph{J. Combin. Theory Ser. B} \textbf{75} (1999), 259--269;
+  doi:10.1006/jctb.1998.1881.
+\bibitem{FQ25} Fractional chromatic numbers and chromatic numbers for the Fibonacci
+  distance graphs, \emph{Fibonacci Quart.} \textbf{63} (2025), no.~2.  (Paywalled; not
+  read by us.  We could not verify the author or page numbers.)
+\bibitem{LR} D.~D.-F.~Liu and G.~Robinson, Sequences of integers with three missing
+  separations, \emph{European J. Combin.} (2019), doi:10.1016/j.ejc.2019.103056;
+  arXiv:1611.03940.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming
+  language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci.
+  12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in
+  \emph{Proc. 9th ACM SIGPLAN Int. Conf. Certified Programs and Proofs (CPP 2020)},
+  ACM, 2020, 367--381.
+\bibitem{ORtools} L.~Perron and F.~Didier, OR-Tools (CP-SAT solver), Google,
+  \url{https://developers.google.com/optimization}.
+\bibitem{Pandey} R.~K.~Pandey, On some magnified Fibonacci numbers modulo a Lucas
+  number, \emph{J. Integer Seq.} \textbf{16} (2013), Article 13.1.7.
+\bibitem{SCIP} The SCIP Optimization Suite, \url{https://www.scipopt.org}.
+\bibitem{Sri26} A.~Srivastava, Motzkin's maximal density problem with Fibonacci
+  numbers, \emph{Fibonacci Quart.} (2026), published online;
+  doi:10.1080/00150517.2026.2662363.  (Only the abstract was read.)
+\end{thebibliography}
+
+\end{document}

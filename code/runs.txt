@@ -1,0 +1,19 @@
+# Runs of cert.c (gcc -O2 -o cert cert.c), 2026-12-08, cloud container
+# usage: ./cert C P Y d1 d2 ...   NONE = no bad set, so mu(D) <= C/P
+# COUNTEREXAMPLE = a bad set (Definition 7 of the paper) exists; the search stops at the first one.
+
+C/P=1/2 Y=1 D=1  NONE (certificate holds), nodes=1
+C/P=2/5 Y=4 D=1,4  NONE (certificate holds), nodes=2
+C/P=7/18 Y=17 D=1,4,17  NONE (certificate holds), nodes=7
+C/P=28/73 Y=71 D=1,4,17  COUNTEREXAMPLE after 28 nodes
+C/P=28/73 Y=72 D=1,4,17,72  NONE (certificate holds), nodes=515
+C/P=13/34 Y=100 D=1,4,17,72  COUNTEREXAMPLE after 54 nodes
+C/P=13/34 Y=307 D=1,4,17,72,305  COUNTEREXAMPLE after 133 nodes
+C/P=1/4 Y=3 D=1,2,3  NONE (certificate holds), nodes=1
+C/P=1/5 Y=9 D=1,2,3,5,8  NONE (certificate holds), nodes=2
+C/P=7/36 Y=35 D=1,2,3,5,8,13,21,34  NONE (certificate holds), nodes=7
+C/P=14/73 Y=145 D=1,2,3,5,8,13,21,34,55,89,144  NONE (certificate holds), nodes=516
+
+# Large runs (each a few minutes):
+C/P=13/34 Y=310 D=1,4,17,72,305  NONE (certificate holds), nodes=20588737955
+C/P=13/68 Y=620 D=1,2,3,5,8,13,21,34,55,89,144,233,377,610  NONE (certificate holds), nodes=20874189364
