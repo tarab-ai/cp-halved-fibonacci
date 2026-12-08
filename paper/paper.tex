@@ -30,7 +30,7 @@
 \title[Avoiding halved Fibonacci differences]{Sets of integers avoiding halved Fibonacci differences}
 \author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
 \address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
-\date{Draft 2, 8 December 2026}
+\date{Draft 3, 8 December 2026}
 
 \begin{document}
 
@@ -38,16 +38,16 @@
 For a set $D$ of positive integers, let $\mu(D)$ be the largest upper density of a set
 of integers in which no two elements differ by an element of $D$.  The numbers
 $G_k=1,4,17,72,305,1292,\dots$ are the halves of the even Fibonacci numbers.  We
-prove that $\mu(\{1,4,17,72\})=28/73$ and $\mu(\{1,4,17,72,305\})=13/34$, and, with
-computer assistance, $\mu(\{G_1,\dots,G_6\})=494/1293$.  We also report solver
-computations giving $\mu(\{G_1,\dots,G_7\})=123/322$ and
-$\mu(\{G_1,\dots,G_8\})=8856/23185$; these come with no checkable certificate and we
-state them as computational claims.  The lower bounds are rotation sets.  The upper
+determine $\mu(\{G_1,\dots,G_K\})$ for $K\le8$: the values are $1/2$, $2/5$, $7/18$,
+$28/73$, $13/34$, $494/1293$, $123/322$ and $8856/23185$.  The lower bounds are rotation sets.  The upper
 bounds come from a first-return certificate that reduces $\mu(D)\le C/P$ to a finite
 statement, decided either by exhaustive search over positions or by an integer model
-with one variable per element of the set.  As consequences we determine
-$\mu(\{1,2,3,5,\dots,F\})$ for every Fibonacci truncation with $3\le F<10946$ (and,
-as computational claims, up to $F<196418$), and we prove
+with one variable per element of the set.  For six, seven and eight differences the
+finite statement is refuted by constraint propagation, and the propagation trace,
+together with all other steps of the proofs, has been checked by the Lean proof
+assistant.  As consequences we determine $\mu(\{1,2,3,5,\dots,F\})$ for every
+Fibonacci truncation with $3\le F<46368$ (and, as a computational claim, up to
+$F<196418$), and we prove
 $\mu(\{G_k:k\ge1\})=\varphi^{-2}$, using Srivastava's recent evaluation of $\mu$ for
 the full set of Fibonacci numbers for the upper bound.
 \end{abstract}
@@ -97,10 +97,10 @@ avoid all Fibonacci differences correspond to sets that avoid the $G_k$.
 
 \subsection{Results}
 Table~\ref{tab:results} lists all values in this paper together with the status of each.
-The distinction matters: the values for $K\le5$ rest on proofs whose computational part
-is an exhaustive search run by three independent programs (and, for $K\le4$, inside a
-proof checker); the values for $K\ge6$ rest on integer-programming and
-constraint-programming solvers that produce no independently checkable certificate.
+Every upper bound marked ``Lean'' has been checked in full by the Lean proof assistant,
+including its computational part (Section~\ref{sec:lean}).  The one value that is not
+a theorem, step~8 of the Fibonacci staircase, rests on a single solver run that
+produced no checkable certificate.
 
 \begin{table}[ht]
 \centering
@@ -110,23 +110,24 @@ constraint-programming solvers that produce no independently checkable certifica
 statement & value & status\\
 \midrule
 $\mu(\GG_1),\mu(\GG_2),\mu(\GG_3)$ & $1/2,\ 2/5,\ 7/18$ & theorem (Theorem~\ref{thm:main})\\
-$\mu(\GG_4)$ & $28/73$ & theorem; search checked in Lean\\
-$\mu(\GG_5)$ & $13/34$ & theorem; $2\cdot10^{10}$-node search, three programs\\
-$\mu(\GG_6)$ & $494/1293$ & theorem, computer-assisted (Theorem~\ref{thm:k6}); no certificate\\
-$\mu(\GG_7)$ & $123/322$ & two solvers; depends on two constants (Claim~\ref{cl:k78})\\
-$\mu(\GG_8)$ & $8856/23185$ & one solver (Claim~\ref{cl:k78})\\
+$\mu(\GG_4)$ & $28/73$ & theorem; Lean\\
+$\mu(\GG_5)$ & $13/34$ & theorem; Lean\\
+$\mu(\GG_6)$ & $494/1293$ & theorem, computer-assisted (Theorem~\ref{thm:k6}); Lean\\
+$\mu(\GG_7)$ & $123/322$ & theorem, computer-assisted (Theorem~\ref{thm:k6}); Lean\\
+$\mu(\GG_8)$ & $8856/23185$ & theorem, computer-assisted (Theorem~\ref{thm:k6}); Lean\\
 \midrule
-staircase steps 1--5, $3\le F<2584$ & see Theorem~\ref{thm:fib} & theorem\\
-step 6, $2584\le F<10946$ & $247/1293$ & theorem, computer-assisted; no certificate\\
-step 7, $10946\le F<46368$ & $2091/10948$ & one solver (Claim~\ref{cl:fib78})\\
-step 8, $46368\le F<196418$ & $4428/23185$ & one solver (Claim~\ref{cl:fib78})\\
+staircase steps 1--5, $3\le F<2584$ & see Theorem~\ref{thm:fib} & theorem; Lean\\
+step 6, $2584\le F<10946$ & $247/1293$ & theorem, computer-assisted; Lean\\
+step 7, $10946\le F<46368$ & $2091/10948$ & theorem, computer-assisted; Lean\\
+step 8, $46368\le F<196418$ & $4428/23185$ & lower bound: theorem, Lean; upper bound: one solver, no certificate (Claim~\ref{cl:fib78})\\
 \midrule
 $\mu(\GG)$ & $\varphi^{-2}$ & theorem (Theorem~\ref{thm:G}), upper half via~\cite{Sri26}\\
 \bottomrule
 \end{tabular}
-\caption{Results and their status.  ``No certificate'' means that no solver run
-produced a proof log (DRAT, LRAT, VIPR or similar) that a third party could check
-independently; see Section~\ref{sec:status}.}
+\caption{Results and their status.  ``Lean'' means that both bounds, including every
+computation they rest on, have been checked by the Lean proof assistant
+(Section~\ref{sec:lean}).  ``No certificate'' means that the solver run produced no
+proof log that a third party could check independently; see Section~\ref{sec:status}.}
 \label{tab:results}
 \end{table}
 
@@ -144,14 +145,13 @@ independently; see Section~\ref{sec:status}.}
 \end{theorem}
 
 \begin{theorem}[computer-assisted]\label{thm:k6}
-% [src 205:306-322, 205:335-340; 208:9-15]
-$\mu(\{1,4,17,72,305,1292\})=494/1293$.
+% [src 205:306-322, 205:335-370; 208:9-15]; certificates [ed]
+\[
+  \mu(\{1,4,17,72,305,1292\})=\tfrac{494}{1293},\qquad
+  \mu(\GG_7)=\tfrac{123}{322},\qquad
+  \mu(\GG_8)=\tfrac{8856}{23185}.
+\]
 \end{theorem}
-
-\begin{claim}\label{cl:k78}
-% [src 205:335-370; 208:9-15]
-$\mu(\GG_7)=123/322$ and $\mu(\GG_8)=8856/23185$.
-\end{claim}
 
 The values for $K\le2$ follow from the theorem of Cantor and Gordon, and we include
 them to show the pattern.  In all eight cases $\mu(\GG_K)=\kappa(\GG_K)$,
@@ -168,8 +168,8 @@ These values determine $\mu$ of the initial segments of the Fibonacci numbers.  
 $\Fib=\{1,2,3,5,8,\dots\}$ be the set of Fibonacci numbers.
 
 \begin{theorem}\label{thm:fib}
-% [src 205:137-143, 205:153, 205:155-161]; step 6: [src 205:306-313, 205:386]
-For $3\le F<10946$,
+% [src 205:137-143, 205:153, 205:155-161]; step 6: [src 205:306-313, 205:386]; step 7: [src 205:371-378]
+For $3\le F<46368$,
 \[
   \mu\bigl(\Fib\cap[1,F]\bigr)=
   \begin{cases}
@@ -178,18 +178,19 @@ For $3\le F<10946$,
     7/36 & \text{if } 34\le F<144,\\
     14/73 & \text{if } 144\le F<610,\\
     13/68 & \text{if } 610\le F<2584,\\
-    247/1293 & \text{if } 2584\le F<10946.
+    247/1293 & \text{if } 2584\le F<10946,\\
+    2091/10948 & \text{if } 10946\le F<46368.
   \end{cases}
 \]
-The cases $F<2584$ are proved as Theorem~\ref{thm:main} is; the case
-$2584\le F<10946$ is computer-assisted in the sense of Theorem~\ref{thm:k6}.  In each
+The cases $F<2584$ are proved as Theorem~\ref{thm:main} is; the cases
+$2584\le F<46368$ are computer-assisted in the sense of Theorem~\ref{thm:k6}.  In each
 case some $(\Fib\cap[1,F])$-free set of maximal density consists of even numbers only.
 \end{theorem}
 
 \begin{claim}\label{cl:fib78}
-% [src 205:371-378, 205:449-457, 205:459-461]
-$\mu(\Fib\cap[1,F])=2091/10948$ for $10946\le F<46368$, and
-$\mu(\Fib\cap[1,F])=8856/46370=4428/23185$ for $46368\le F<196418$.
+% [src 205:449-457, 205:459-461]
+$\mu(\Fib\cap[1,F])=8856/46370=4428/23185$ for $46368\le F<196418$.  The lower bound
+$\ge$ is proved (Section~\ref{sec:lower}); the upper bound rests on one solver run.
 \end{claim}
 
 So in this range the odd Fibonacci numbers never decide the answer: the value drops
@@ -232,9 +233,11 @@ averaging over the blocks.  The finite statement can be decided in two ways.  In
 $D$-free subsets of an interval; this works for $K\le5$, where the search tree has up to
 $2\cdot10^{10}$ nodes, but is out of reach for $K=6$ (the notes estimate about
 $10^{42}$ nodes).  In \emph{index space} (Section~\ref{sec:index}) one has an integer
-variable $x_n$ for the position of the $n$-th element and asks a solver whether the walk
-can avoid returning for $N$ elements.  For $K=6$ this is a problem with $496$ variables
-that solvers refute in seconds.
+variable $x_n$ for the position of the $n$-th element and asks whether the walk can
+avoid returning for $N$ elements.  For $K=6$ this is a problem with $496$ variables
+that solvers refute in seconds.  For $K=6,7,8$ the refutation can be done by
+constraint propagation alone, and the propagation steps form a certificate that a
+small, formally verified checker accepts (Section~\ref{sec:certprop}).
 
 The certificate is a variant of the discharging method of~\cite{CGHRS}, with blocks of
 variable length that end at the first element where the running excess is not
@@ -248,7 +251,7 @@ in 2025 a paper titled ``Fractional chromatic numbers and chromatic numbers for 
 Fibonacci distance graphs''~\cite{FQ25}.  It is behind a paywall and we have not read it.
 Since the fractional chromatic number is $1/\mu$, it may contain some of the values of
 Theorem~\ref{thm:fib}.  We have not found the values of Theorem~\ref{thm:main} for
-$K=4,5$, of Theorem~\ref{thm:k6}, or of Claim~\ref{cl:k78} in any source we could read.
+$K=4,5$ or of Theorem~\ref{thm:k6} in any source we could read.
 Our certificate is close to the discharging arguments of Carraher et
 al.~\cite{CGHRS}, and Liu and Robinson~\cite{LR} use related window and periodicity
 arguments for three-element sets; neither paper treats Fibonacci-type distance sets.
@@ -573,10 +576,11 @@ $O(N)$ constraints: if $y_n=P'n-C'x_n$, then ``$y_b-y_a\le\Psi'$ for all $a<b$''
 equivalent to $y_{n+1}\le\Psi'+\min(y_0,\dots,y_n)$ for all $n$.  Adding them to
 $\mathcal I(D,C/P,N)$ does not change its set of solutions, \emph{provided $\Psi'$ is
 correct}: a value of $\Psi'$ that is too small could make the model infeasible
-wrongly.  The constants used are $\Psi_4=50$ for $(D',C'/P')=(\GG_4,28/73)$ and
-$\Psi_5=31$ for $(\GG_5,13/34)$, each from the exhaustive tree of
-Section~\ref{sec:search} ($\Psi_5=31$ was also recomputed by a solver, depth by
-depth), and cruder bounds for $\GG_6$ and $\GG_7$ derived from their depth bounds.
+wrongly.  The solver runs of Table~\ref{tab:index} used $\Psi_4=50$ for
+$(D',C'/P')=(\GG_4,28/73)$ and $\Psi_5=31$ for $(\GG_5,13/34)$, each from the
+exhaustive tree of Section~\ref{sec:search}, and cruder bounds for $\GG_6$ and $\GG_7$
+derived from their depth bounds.  The certificates of Section~\ref{sec:certprop} prove
+every constant they use; see there.
 % [src 205:430-434, 205:337, 205:357-362, 205:451]
 
 \subsection{The computations}\label{sec:status}
@@ -620,7 +624,9 @@ threshold was made.  The ``own encoding'' row is an encoding written for this pa
 %  k7_checks.out, mip_k7.out, k7_pure.out, k8.out, fib_full.out, mip_fib.out, fib7.out, fib7_thresh.out,
 %  fib8.out, mip_fib7.out
 
-\emph{What the computations do and do not establish.}
+\emph{What the solver runs alone establish.}  The runs of Table~\ref{tab:index} came
+first and are reported for the record; for every row except the last, the certificates
+of Section~\ref{sec:certprop} now replace them.
 \begin{itemize}
 \item \textbf{No certificates.}  None of these runs produced an independently
   checkable certificate: there is no DRAT or LRAT proof log, no VIPR file, and no
@@ -647,9 +653,70 @@ threshold was made.  The ``own encoding'' row is an encoding written for this pa
   SCIP; it has the status of $K=6$.  Step 7 is CP-SAT only (SCIP returned no verdict in
   $20{,}000$ s); step 8 is CP-SAT only, with constants from the lower levels.
 \end{itemize}
-A DRAT-producing SAT solver on a CNF encoding of the $K=6$ model, checked with
-\texttt{drat-trim}, would turn Theorem~\ref{thm:k6} into a certified result; this has not
-been done.
+\subsection{Certificates by propagation}\label{sec:certprop}
+% [ed] method and runs of this section
+For the index model $\mathcal I(D,C/P,N)$ give each variable $x_n$ the domain
+$[\ell_n,h_n]$, where $h_n=\lfloor(Pn-1)/C\rfloor$ comes from (b), and $\ell_n$ is the
+largest lower bound that Lemma~\ref{lem:excess} gives from the levels below: if
+$(D',C',P',\Psi')$ is such a level, then $P'n-C'x_n\le\Psi'$, so
+$x_n\ge\lceil(P'n-\Psi')/C'\rceil$.  We then refute the model by two rules.
+\begin{enumerate}
+\item \emph{Revision.}  A value $v$ of $x_a$ is removed if some other variable $x_b$
+  has no remaining value compatible with $x_a=v$; here $x_a=v$ and $x_b=w$ are
+  compatible when $v<w$ for $a<b$ (and $v>w$ for $a>b$) and $|w-v|\notin D$.
+\item \emph{Probing.}  To remove a value $v$ of $x_a$, assume $x_a=v$, apply revisions
+  until some domain is empty, and then return to the state before the assumption.
+\end{enumerate}
+A domain that becomes empty without any open assumption refutes the model.  The
+certificate is the list of all removals and probes in the order made.  Checking it
+needs no search: one replays the list and verifies each removal against the current
+domains.  A checker of this kind is short, and we have proved it correct in Lean: if the
+checker accepts a list, then the model has no solution.  The certificates were
+produced by our own program, which runs revision and probing to a fixed point and then
+discards every step that the final contradiction does not use.
+
+The constants $\Psi'$ are proved the same way, depth by depth.  For a level
+$(D,C/P)$ whose model is refuted at depth $N$, the constant $\Psi$ of
+Lemma~\ref{lem:excess} is at most a value $\Psi^*$ as soon as, for each depth $n<N$,
+either the lower end $\ell_n$ already gives $Pn-C\ell_n\le\Psi^*$, or the model at
+depth $n$ with the extra condition $x_n\le(Pn-\Psi^*-1)/C$ is refuted by a
+certificate.  Table~\ref{tab:cert} lists what was proved.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$D$, $C/P$ & $N$ & steps & $\Psi$ & capped depths\\
+\midrule
+$\GG_5$, $117/306$ & $118$ & $11$ & $279$ & $7$\\
+$\GG_6$, $494/1293$ & $495$ & $2{,}416$ & $1490$ & $40$\\
+$\GG_7$, $2091/5474$ & $2092$ & $11{,}364$ & $7599$ & $150$\\
+$\GG_8$, $8856/23185$ & $8857$ & $98{,}225$ & --- & ---\\
+\midrule
+$\Fib\cap[1,610]$, $117/612$ & $118$ & $653$ & --- & ---\\
+$\Fib\cap[1,2584]$, $494/2586$ & $496$ & $6{,}640$ & --- & ---\\
+$\Fib\cap[1,10946]$, $2091/10948$ & $2093$ & $53{,}528$ & --- & ---\\
+\bottomrule
+\end{tabular}
+\caption{Certificates by propagation.  $N$ is the depth at which the model is
+refuted, ``steps'' counts the steps of the main refutation, and $\Psi$ is the proved
+excess constant, obtained from capped refutations at the number of depths shown; the capped refutations that prove $\Psi$ add about $60$, $24{,}000$ and
+$2.2$ million steps for $K=5,6,7$.  The constant is in the units of the $C/P$ shown
+($279=9\cdot31$ in units of $13/34$).  Levels without a proved constant use the
+cruder bound that the depth of the tree gives directly.  The levels $\GG_1,\dots,\GG_4$
+and $\Fib\cap[1,F]$ for $F\le144$ need a few steps each.}
+\label{tab:cert}
+\end{table}
+
+The constants matter.  At $K=8$ propagation refutes the model only with
+$\Psi_7\le7599$; the cruder bound of $\GG_7$ is not enough, and proving $\Psi_7\le7599$
+needed $\Psi_6\le1490$ and $\Psi_5\le279$ first.  For step~8 of the Fibonacci staircase,
+$\Fib\cap[1,46368]$ at $8856/46370$ with depth $N=8860$, propagation with probing does
+not refute the model, even with the sharper constants $558$, $2980$ and $15198$ for
+steps 5, 6 and 7 that capped certificates give (these were not checked in Lean, since
+no result depends on them); the domains reach a fixed point that is not empty.  So the upper bound of Claim~\ref{cl:fib78} still rests on one solver run
+only.
 
 \section{Proofs of the theorems}
 
@@ -658,10 +725,10 @@ The lower bounds are Proposition~\ref{prop:lower}.  The upper bounds follow from
 Lemma~\ref{lem:cert} and the rows of Table~\ref{tab:search} with no bad set.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:k6}, Claim~\ref{cl:k78}]
+\begin{proof}[Proof of Theorem~\ref{thm:k6}]
 The lower bounds are Proposition~\ref{prop:lower}.  The upper bounds follow from
-Lemma~\ref{lem:firstreturn} and the infeasibility results of Table~\ref{tab:index},
-with the qualifications of Section~\ref{sec:status}.
+Lemma~\ref{lem:firstreturn} and the certificates of Section~\ref{sec:certprop}, whose
+constants are proved there by Lemma~\ref{lem:excess}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:fib} and Claim~\ref{cl:fib78}]
@@ -676,7 +743,9 @@ the value claimed.  It consists of even numbers.
 \emph{Upper bound.}  Since $F\ge F_{3K}$ (or $F\ge3$), the set $\Fib\cap[1,F]$ contains
 $\Fib\cap[1,F_{3K}]$.  A set that avoids more differences has smaller $\mu$, so for
 $K\le5$ Lemma~\ref{lem:cert} and Table~\ref{tab:search} give the claimed upper bound,
-and for $K=6,7,8$ Lemma~\ref{lem:firstreturn} and Table~\ref{tab:index} do.
+for $K=6,7$ Lemma~\ref{lem:firstreturn} and the certificates of
+Section~\ref{sec:certprop} do, and for $K=8$ the upper bound of Claim~\ref{cl:fib78}
+is the solver run of Table~\ref{tab:index}.
 \end{proof}
 
 \section{Remarks and open problems}
@@ -710,8 +779,9 @@ The computations show a regular structure that a uniform argument might use.  Fo
 $K=5,6,7,8$ the depth of the first-return tree is exactly $c_K$, and for $K=5,6,7$ the
 deepest nodes end at $G_K-1$: they hold $c_K+1$ elements in $G_K$ consecutive
 integers, and the difference $G_K$ from $0$ stops them one step later.  For
-$K\le7$ the solvers refute the models with almost no branching, which suggests a short
-argument might exist; we have not found one.
+$K\le8$ the models are refuted by propagation and probing, with no search tree
+(Section~\ref{sec:certprop}), which suggests a short argument might exist; we have not
+found one.
 % [src 205:389-399, 208:41-49, 205:383]
 
 \subsection{The case $K=5$ by hand}
@@ -732,32 +802,38 @@ first-return tree for $\Fib\cap[1,10946]$ at $2091/10948$ has a node of depth $2
 with one odd element, one more than the depth $2091$ for $\GG_7$.
 % [src 205:371-373, 205:397, 208:26]
 
-\section{Computer-checked parts}
+\section{Computer-checked parts}\label{sec:lean}
 The following parts of this paper have been formalised and checked with the Lean~4
 proof assistant and the Mathlib library~\cite{Lean4,Mathlib}.  The formalisation is
-published separately from the paper.
+published separately from the paper.  It assumes nothing beyond the standard axioms of
+Lean.
 \begin{itemize}
-  \item Lemma~\ref{lem:cert}, in the finitary form stated there.
-  \item The correctness of the search of Section~\ref{sec:search}: if the search
-        finds no node that satisfies (ii), there is no bad set.
-  \item The searches themselves for $\GG_1,\dots,\GG_4$ and for
-        $\Fib\cap[1,F]$ with $F=3,8,34,144$.  These were carried out inside the
-        proof checker, so the bounds $\mu(\{1,4,17,72\})\le28/73$ and
-        $\mu(\Fib\cap[1,144])\le14/73$ are fully machine-checked.
-  \item The lower bounds for $K\le5$: the rotation sets of Proposition~\ref{prop:lower}
-        and the doubled sets used in the proof of Theorem~\ref{thm:fib} avoid the
-        stated differences and have the stated densities.
+  \item Lemma~\ref{lem:cert}, the correctness of the search of
+        Section~\ref{sec:search}, and the searches themselves for $\GG_K$ with
+        $K\le4$ and for $\Fib\cap[1,F]$ with $F=3$, $8$, $34$ and $144$.
+  \item Lemma~\ref{lem:firstreturn}, Lemma~\ref{lem:excess}, and the depth-by-depth
+        bound for the constants of Section~\ref{sec:certprop}.
+  \item The correctness of the certificate checker of Section~\ref{sec:certprop}, and
+        the run of that checker on every certificate of Table~\ref{tab:cert}.  This
+        gives the upper bounds of Theorem~\ref{thm:main} for $K=5$, of
+        Theorem~\ref{thm:k6}, and of Theorem~\ref{thm:fib} for $610\le F<46368$, with
+        no hypothesis.  The large position-space searches of
+        Section~\ref{sec:search} for $\GG_5$ and $\Fib\cap[1,610]$ are not needed for
+        this and were not run in Lean.
+  \item All lower bounds: the rotation sets of Proposition~\ref{prop:lower} for
+        $K\le8$, and the doubled sets for steps 1--8 of the staircase, avoid the stated
+        differences and have the stated densities.
   \item Theorem~\ref{thm:G}.  The lower half is fully checked: the set $B$ is
         $\GG$-free and its count on $[0,N)$ is within $1$ of $N\varphi^{-2}$, by the
         telescoping argument above.  For the upper half the doubling step is checked;
         Srivastava's bound $\mu(\Fib)\le1/(2\varphi^2)$ enters as a named hypothesis
-        and is not proved.
+        and is not proved.  We have not read the proof in~\cite{Sri26} and could not
+        reconstruct one.
 \end{itemize}
-The two large searches, for $\{1,4,17,72,305\}$ and for $\Fib\cap[1,610]$, have about
-$2\cdot10^{10}$ nodes each and were not carried out inside the proof checker.  In the
-formalisation the bounds $\mu(\{1,4,17,72,305\})\le13/34$ and
-$\mu(\Fib\cap[1,610])\le13/68$ are therefore stated with the outcome of these
-searches as a hypothesis.  Nothing in Section~\ref{sec:index} is formalised.
+Not formalised: the upper bound of Claim~\ref{cl:fib78} (step~8 of the staircase), for
+which we have no certificate; Srivastava's theorem; and the solver runs of
+Table~\ref{tab:index}, which the certificates replace.  Checking all certificates in
+Lean takes about 35 minutes on four cores; the checks of $\Psi_7$ take most of it.
 
 \section*{Provenance}
 % [src 205:7, 205:28-36, 205:79-95, 205:125-161, 205:189-228, 205:306-470, 208]

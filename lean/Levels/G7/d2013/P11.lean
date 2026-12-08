@@ -1,0 +1,15 @@
+import Levels.G7.d2013.States
+
+namespace IndexCert.Levels
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+noncomputable def cert_G7_d2013_11 : List Nat := [
+  7994351044, 7994613188, 8037080564, 7998545352, 8032624112, 8032886256, 8002739660, 8003001804, 8028691948, 8006933968, 8007196112, 8024235496, 8024497640, 8011128276, 8020041188, 8020303332,
+  8015322584, 8015584728, 8016109024, 7646]
+
+theorem go_G7_d2013 : go DM_G7 5474 2091 2013 LOT_G7 ((5474 * 2013 - 7599 - 1) / 2091) cert_G7_d2013_11 E_G7_d2013_11 [] = true := by
+  decide +kernel
+
+end IndexCert.Levels

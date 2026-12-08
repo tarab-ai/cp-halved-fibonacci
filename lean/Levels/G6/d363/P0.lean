@@ -1,0 +1,15 @@
+import Levels.G6.d363.States
+
+namespace IndexCert.Levels
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+noncomputable def cert_G6_d363_0 : List Nat := [
+  507510800, 515899416, 520355868, 998244836, 520094188, 1006633452, 1011089904, 1488978872, 1010828224, 1501823940, 1493173644, 1518601644, 1518863788, 1493435820, 1514669480, 1510213032,
+  1497367952, 1510475172, 1506280864, 1502086560, 1501562260, 1502348700, 1434]
+
+theorem go_G6_d363 : go DM_G6 1293 494 363 LOT_G6 ((1293 * 363 - 1490 - 1) / 494) cert_G6_d363_0 0 [] = true := by
+  decide +kernel
+
+end IndexCert.Levels

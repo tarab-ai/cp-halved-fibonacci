@@ -1,5 +1,5 @@
 name = "HalvedFib"
-defaultTargets = ["HalvedFib", "MuG"]
+defaultTargets = ["HalvedFib", "MuG", "IndexCert", "Levels", "Results"]
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,17 @@ name = "HalvedFib"
 
 [[lean_lib]]
 name = "MuG"
+
+[[lean_lib]]
+name = "IndexCert"
+
+[[lean_lib]]
+name = "IndexDefs"
+
+[[lean_lib]]
+name = "Levels"
+globs = ["Levels.+"]
+
+[[lean_lib]]
+name = "Results"
+globs = ["Results.+"]
