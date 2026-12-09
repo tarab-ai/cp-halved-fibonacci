@@ -1,8 +1,15 @@
-# Paper 3: sets avoiding halved Fibonacci differences (draft 2, 2026-12-08)
+# Paper 3: sets avoiding halved Fibonacci differences (draft 3, 2026-12-09)
 
-Files: `paper.tex`, `paper.pdf` (14 pages). Code: `../code/cert.c` (our search, written from
+Files: `paper.tex`, `paper.pdf` (15 pages). Code: `../code/cert.c` (our search, written from
 Definition 10) and `../code/runs.txt` (all position-space runs quoted in Table 2). Lean: `../lean/`.
 `checks/k6_own_encoding.py` and `.out`: an index-model encoding for K = 6 written for draft 2.
+
+## Draft 3: what it contains
+Where the Draft 2 notes below conflict with this section, Draft 3 holds.
+1. **Lean-certified upper bounds for K = 5..8** (Theorem 1 for K = 5 and Theorem 2) and for **steps 1–7 of the Fibonacci staircase** (Theorem 3, 3 ≤ F < 46368). For K = 5..8 and steps 5–7 these come from the propagation certificates of **Section 5.4** ("Certificates by propagation", Table 4), checked in Lean by a checker proved correct there, with the excess constants Ψ₅ = 279, Ψ₆ = 1490, Ψ₇ = 7599 proved depth by depth; K ≤ 4 and steps 1–4 come from the position-space searches, also run in Lean. The solver runs of Table 3 are kept for the record only.
+2. **Step 8 of the staircase** (Computational claim 4, 46368 ≤ F < 196418): the lower bound is proved; the upper bound is still a single CP-SAT run. Propagation with probing reaches a non-empty fixed point there.
+3. **Srivastava's bound μ(Fib) ≤ 1/(2φ²)** enters Theorem 5 (μ(𝒢) = φ⁻²) as a named hypothesis, in the paper and in Lean; we have read only the abstract of [Sri26].
+4. 2026-12-09 corrections: the "What the solver runs alone establish" list now says what K = 6 and K = 8 would be on the solver runs alone and that the certificates make them theorems, and that steps 6 and 7 are certified and step 8 is not. **[FQ25] now has its author and pages**, verified on Crossref (doi:10.1080/00150517.2025.2503249): Anshika Srivastava, Fibonacci Quart. 63(2) (2025), 456–468. Same author as [Sri26] (Crossref, same name and affiliation, IIT Patna), a different paper. Still not read by us.
 
 ## Draft 2 (2026-12-08, afternoon): what changed
 Sources: notes 205, 208, 209; `../../reports/review-note209-2026-12-08.md`; monitor reports 0445, 0635, 0720, 0935.

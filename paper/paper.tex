@@ -1,4 +1,4 @@
-% Draft 2, 2026-12-08.  Source-trace comments have the form  % [src NN:L]  = note NN,
+% Draft 3, 2026-12-08.  Source-trace comments have the form  % [src NN:L]  = note NN,
 % line L of the research notes; [ed] marks material added in the write-up that is not in
 % the notes; [rev] marks material taken from the review/monitor reports in ../../reports/
 % (all listed in README.md).  Comments do not appear in the PDF.
@@ -246,9 +246,10 @@ positive.  We do not claim that this variant is new.
 \subsection{Related work and a caveat}
 For the truncations $\{F_2,\dots,F_t\}$ of the Fibonacci numbers, Pandey~\cite{Pandey}
 gave rotation lower bounds; they are weaker than the values of Theorem~\ref{thm:fib}.
-Srivastava~\cite{Sri26} determined $\mu(\Fib)$.  The Fibonacci Quarterly also published
-in 2025 a paper titled ``Fractional chromatic numbers and chromatic numbers for the
-Fibonacci distance graphs''~\cite{FQ25}.  It is behind a paywall and we have not read it.
+Srivastava~\cite{Sri26} determined $\mu(\Fib)$.  The Fibonacci Quarterly also published in 2025 a paper by the
+same author, Anshika Srivastava, titled ``Fractional chromatic numbers and chromatic
+numbers for the Fibonacci distance graphs''~\cite{FQ25}; it is a different paper
+from~\cite{Sri26}.  It is behind a paywall and we have not read it.
 Since the fractional chromatic number is $1/\mu$, it may contain some of the values of
 Theorem~\ref{thm:fib}.  We have not found the values of Theorem~\ref{thm:main} for
 $K=4,5$ or of Theorem~\ref{thm:k6} in any source we could read.
@@ -639,19 +640,21 @@ of Section~\ref{sec:certprop} now replace them.
   ``windowed'' variant of the model (only five windows of indices represented) is
   infeasible according to CP-SAT, SCIP, and a solver written by the research agent
   (depth-first search with arc consistency); that variant depends on $\Psi_5\le37$.
-  We state $K=6$ as a theorem, with the qualification that its proof is
-  computer-assisted and uncertified.
+  On these runs alone $K=6$ would be computer-assisted and uncertified; the
+  certificate of Section~\ref{sec:certprop} removes that qualification.
 \item \textbf{$K=7$.}  Two solvers agree.  Both runs use the constraints of
   Lemma~\ref{lem:excess} with $\Psi_4=50$ and $\Psi_5=31$, which come from the
   exhaustive searches of Section~\ref{sec:search}; with no such constants CP-SAT gave
   no answer in two hours.  So $K=7$ depends on these two constants as well as on the
   solvers.
 \item \textbf{$K=8$.}  One solver (CP-SAT), using constants that themselves rest on the
-  $K=6$ and $K=7$ results.  SCIP was stopped after 2 h 18 min without an answer.  We
-  state $K=8$ as a computational claim.
+  $K=6$ and $K=7$ results.  SCIP was stopped after 2 h 18 min without an answer.  On this run alone
+  $K=8$ would be a computational claim; the certificate of Section~\ref{sec:certprop}
+  makes it a theorem.
 \item \textbf{Fibonacci steps.}  Step 6 is infeasible by CP-SAT with no constants and by
   SCIP; it has the status of $K=6$.  Step 7 is CP-SAT only (SCIP returned no verdict in
-  $20{,}000$ s); step 8 is CP-SAT only, with constants from the lower levels.
+  $20{,}000$ s); step 8 is CP-SAT only, with constants from the lower levels.  Steps 6 and 7 are now certified
+  (Section~\ref{sec:certprop}); step 8 is not.
 \end{itemize}
 \subsection{Certificates by propagation}\label{sec:certprop}
 % [ed] method and runs of this section
@@ -861,9 +864,9 @@ are due to Claude.
 \bibitem{CLZ} G.~J.~Chang, D.~D.-F.~Liu and X.~Zhu, Distance graphs and
   $T$-coloring, \emph{J. Combin. Theory Ser. B} \textbf{75} (1999), 259--269;
   doi:10.1006/jctb.1998.1881.
-\bibitem{FQ25} Fractional chromatic numbers and chromatic numbers for the Fibonacci
-  distance graphs, \emph{Fibonacci Quart.} \textbf{63} (2025), no.~2.  (Paywalled; not
-  read by us.  We could not verify the author or page numbers.)
+\bibitem{FQ25} A.~Srivastava, Fractional chromatic numbers and chromatic numbers for
+  the Fibonacci distance graphs, \emph{Fibonacci Quart.} \textbf{63} (2025), no.~2,
+  456--468; doi:10.1080/00150517.2025.2503249.  (Not read by us.)
 \bibitem{LR} D.~D.-F.~Liu and G.~Robinson, Sequences of integers with three missing
   separations, \emph{European J. Combin.} (2019), doi:10.1016/j.ejc.2019.103056;
   arXiv:1611.03940.
