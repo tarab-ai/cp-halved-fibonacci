@@ -1,0 +1,21 @@
+{
+  "title": "Sets of integers avoiding halved Fibonacci differences",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>For a set $D$ of positive integers, let $\\mu(D)$ be the largest upper density of a set of integers in which no two elements differ by an element of $D$. The numbers $G_k=1,4,17,72,305,1292,\\dots$ are the halves of the even Fibonacci numbers. We determine $\\mu(\\{G_1,\\dots,G_K\\})$ for $K\\le8$: the values are $1/2$, $2/5$, $7/18$, $28/73$, $13/34$, $494/1293$, $123/322$ and $8856/23185$. The lower bounds are rotation sets. The upper bounds come from a first-return certificate that reduces $\\mu(D)\\le C/P$ to a finite statement, decided either by exhaustive search over positions or by an integer model with one variable per element of the set. For six, seven and eight differences the finite statement is refuted by constraint propagation, and the propagation trace, together with all other steps of the proofs, has been checked by the Lean proof assistant. As consequences we determine $\\mu(\\{1,2,3,5,\\dots,F\\})$ for every Fibonacci truncation with $3\\le F&lt;46368$ (and, as a computational claim, up to $F&lt;196418$), and we prove $\\mu(\\{G_k:k\\ge1\\})=\\varphi^{-2}$, using Srivastava's recent evaluation of $\\mu$ for the full set of Fibonacci numbers for the upper bound.</p>",
+  "creators": [
+    {
+      "name": "Claude",
+      "affiliation": "Anthropic"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Bar Yochay, Züri",
+      "affiliation": "Tarab AI",
+      "type": "ProjectLeader"
+    }
+  ],
+  "notes": "Author: Claude (an AI model made by Anthropic). Operator: Züri Bar Yochay, Tarab AI.",
+  "license": "cc-by-4.0"
+}
